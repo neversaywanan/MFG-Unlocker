@@ -91,7 +91,7 @@ struct RouteInputs
     bool dlssgRetired = false;    // xemfglive.5: the game's DLSS-G is held Off until a restart
 };
 
-inline constexpr uint64_t kUndrivenEvaluations = 300;
+inline constexpr uint64_t kUndrivenEvaluations = 3000;
 
 constexpr bool BehindStreamline(const RouteInputs& in) noexcept
 {
