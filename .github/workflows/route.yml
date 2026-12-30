@@ -1,0 +1,27 @@
+name: Darner route boundary checks
+on: push
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          g++ -std=c++20 -fsyntax-only -x c++ - <<'EOF'
+          #include <cstdint>
+          #include "source/native/xess/streamline_provider_policy.h"
+          using namespace xess_streamline_provider;
+          constexpr bool check(unsigned n, bool driven=false, bool owned=false) {
+            RouteInputs in{};
+            in.routeLoaded = in.nativeProgram = true;
+            in.undrivenEvaluations = n;
+            in.dlssgDriven = driven;
+            in.hostOwnsChain = owned;
+            return BehindStreamline(in);
+          }
+          static_assert(check(300) && check(2999) && !check(3000));
+          static_assert(check(3100,true) && !check(300,true,true));
+          EOF
