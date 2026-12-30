@@ -1,0 +1,28 @@
+name: Darner XeFG policy
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1f02ce2b23b32855deae0174b1b5995e3531b483
+          persist-credentials: false
+      - name: Extend startup grace for Darner v1.8.2 build
+        shell: bash
+        run: |
+          file=source/native/xess/streamline_provider_policy.h
+          grep -q 'kUndrivenEvaluations = 300;' "$file"
+          sed -i 's/kUndrivenEvaluations = 300;/kUndrivenEvaluations = 3000;/' "$file"
+          git diff --check
+          git diff > darner-182.patch
+          grep '3000;' darner-182.patch
+      - run: cmake -S tests/xemfg_standalone -B build -A x64
+      - run: cmake --build build --config Release --target XemfgStandalonePolicyTests
+      - run: ./build/Release/XemfgStandalonePolicyTests.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: darner-182-policy-only
+          path: darner-182.patch
